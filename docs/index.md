@@ -28,6 +28,7 @@ recovers the map for **1,962 POWER9 sockets** of CINECA's Marconi100 from a publ
   "author": [
     {"@type": "Person", "name": "Mohsen Seyedkazemi Ardebili", "affiliation": {"@type": "Organization", "name": "University of Bologna"}},
     {"@type": "Person", "name": "Michael Bidollahkhani", "affiliation": {"@type": "Organization", "name": "University of Göttingen"}},
+    {"@type": "Person", "name": "Fatemeh Bozorgi", "affiliation": {"@type": "Organization", "name": "University of Bologna"}},
     {"@type": "Person", "name": "Julian Martin Kunkel", "affiliation": [{"@type": "Organization", "name": "University of Göttingen"}, {"@type": "Organization", "name": "GWDG"}]},
     {"@type": "Person", "name": "Andrea Bartolini", "affiliation": {"@type": "Organization", "name": "University of Bologna"}}
   ]
@@ -65,16 +66,16 @@ which makes the map a per-die property rather than a per-SKU one.
 | Finding | Evidence |
 |---|---|
 | Every socket reports exactly 16 of 24 cores | 99.9847% of 1.67 M socket-days |
-| Every map disables whole POWER9 *slices* | 1,962 / 1,962 maps, zero exceptions |
+| Every map disables whole POWER9 *slices* | 1,962 / 1,962 maps, and all 1,671,041 socket-days that report 16 cores |
 | The map is per-die, not per-SKU | 443 of 495 possible patterns observed |
 | Harvested slices cluster, above all within quads | 8 of the 9 positive-excess pairs at \|Δk\| ≤ 2, six of them the two slices of one quad |
-| The sensor index is IBM's core numbering | IBM's chip diagram places the quads in two bands of three; thermal coupling confirms the quads, not the geometry beyond them |
-| Two rack-aligned lots, boundary at rack 22 | permutation-calibrated *p* = 2.5e-4 (no null draw reaches it); 95.9% of held-out racks placed in the right lot (nested) |
+| The sensor index is IBM's core numbering | IBM's chip diagram places the quads in two bands of three; thermal coupling is consistent with the quads, not the geometry beyond them |
+| Two rack-aligned lots, boundary at rack 22 | permutation-calibrated *p* = 2.5e-4 (no null draw reaches it); 95.9% of held-out racks agree with the boundary re-found without them |
 | Changes coincide with reboots, measured | 126/132 transitions carry a `boottime` change, against 47.6% expected from length-matched controls; epoch-dated, 133 of 136 contain a boot, none without |
 | Field core-guard episodes | nine in steady state, each matched by the OS's own CPU count, whose window brackets the sensor one |
 | Die-change and new-processor rates with no asset database | 2.1% per socket-year (rack-clustered 95% CI [1.6, 2.7]); new processors an inferred 1.0–1.2% |
-| The map does not usefully predict replacement | held-out concordance 0.55 [0.48, 0.61], null 0.50 ± 0.04 |
-| Its association with socket power is a few watts | +2.7, −1.5, −1.0 W over each map summary's range, 90% CIs within ±5.6 W |
+| The map does not usefully predict which dies leave their node | held-out concordance 0.55 [0.48, 0.61], null 0.50 ± 0.04 |
+| Its association with socket power stays within 7.4 W in every design | +2.7, −1.5, −1.0 W over each map summary's range, 90% CIs within ±5.6 W |
 | One 20 s sampling interval recovers the exact map | 99.95% of socket-intervals, measured on raw timestamps; neither coarser cadence nor random deletion is a mitigation |
 
 ## Where to go next

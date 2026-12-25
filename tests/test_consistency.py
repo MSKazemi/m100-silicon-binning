@@ -207,7 +207,8 @@ def test_power_equivalence_numbers():
     assert f'+/-{env:.1f} W' in r, f'README does not carry the {env:.1f} W robustness envelope'
     assert f"+/-{fit['robustness_max_bound']:.1f} W" not in r, \
         'the robustness envelope is quoted rounded down, which understates it'
-    assert 'a few watts' in r
+    # the exact envelope, not "a few watts": 7.4 W is 11 % of the 69 W mean draw
+    assert f'stays within {env:.1f} W in every design' in r
     assert rows['meanidx']['n'] == 636_026 and rows['meanidx']['nodes'] == 980
 
 

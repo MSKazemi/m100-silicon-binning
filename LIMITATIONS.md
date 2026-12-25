@@ -12,7 +12,7 @@ The entries were revised after an external review in 2026-09; `CHANGELOG.md` lis
 
 ---
 
-## OI-1 — Is the IPMI core index the physical die position? `RESOLVED — by IBM's documentation; thermal data confirm the quads only`
+## OI-1 — Is the IPMI core index the physical die position? `RESOLVED — by IBM's documentation; thermal data are consistent with the quads only`
 
 The clustering result is measured in *sensor-index* space. Reading it as *spatial* clustering
 requires knowing where each index sits on the die.
@@ -55,14 +55,15 @@ better; 1,948 sockets, 2022-08):
 | exact optimum over all 12!/2 orderings (dynamic programming over prefix sets) | −0.793, `[0,…,9,11,10]` |
 | IBM's documented layout, at the diagram's proportions | −0.824 (95% CI [−0.832, −0.813]) |
 | the same two, over the 60 pairs in different quads only | index order −0.814, IBM −0.734 |
-| 2-D grids of unit spacing (6×2, 4×3, 3×4) | all worse than the index order; see Fig. 6 |
+| 2-D grids of unit spacing (6×2, 4×3, 3×4) | all worse than the index order; see supplement Fig. S4 |
 
 The identity order ranks 2nd of all 239,500,800 orderings in each of three months (an exact
 enumeration, not a sampled null), and in all 2,000 rack-bootstrap replicates the optimum stays
 within one adjacent swap of it. IBM's layout leads every one-dimensional ordering **only through
 the six same-quad pairs**, and its score moves from −0.31 to −0.85 over 90 rescalings of the
 diagram (better than the best 1-D ordering in 34 of 90), so it is not robust to the diagram's
-proportions. Thermal coupling therefore confirms the quads and cannot recover the layout beyond
+proportions. Thermal coupling is therefore consistent with the quads (whose shared voltage and frequency could
+produce the same pattern) and cannot recover the layout beyond
 them; the physical position of each index rests on IBM's documentation.
 
 **Residual caveat.** IBM's figure is a chip diagram, not a to-scale die photograph, and the
@@ -277,6 +278,7 @@ The *statistics*, however, are no longer a maximised t masquerading as a p-value
 | number of populations | chosen by **rack-held-out** likelihood: −7.360 (k=1), **−7.133 (k=2)**, −7.139, −7.157, −7.149 (12-Bernoulli score); k = 2, cut at rack 22, also under conditional-Bernoulli and pairwise models on the 495 valid maps and a Dirichlet-smoothed multinomial except at its lightest smoothing, which prefers k = 1; k = 3, which adds a cut near rack 46, trails by 10–16 nats summed over 1,960 held-out sockets |
 | leave-one-rack-out | **49 of 49** fits split the remaining racks exactly as the full data do (the 48 reported earlier compared boundary names: with rack 21 held out, the boundary falls in the gap it leaves and was counted as a miss) |
 | held-out lot prediction, nested (boundary re-found without the held-out rack) | **72.9%** of sockets, **47/49 racks (95.9%)**, vs 55.1% majority-class; the target is the inferred lot, not a delivery record |
+| racks that depart from their lot (`rack_outliers.py`) | the two held-out misses are racks 33 (near tie) and **47**: slice 0 harvested on 28/40 sockets, 70.0% vs 38.0% in the other Lot B racks, max-statistic p = 0.003 over 27 racks. Lot B is not fully homogeneous; the cause is unknown |
 
 Note on method: racks cannot be resampled with replacement *across* the scan — that shuffles the
 order the changepoint is defined on and returns a CI spanning the whole scan. Resampling sockets or
@@ -300,8 +302,16 @@ Every result comes from one machine, one BMC firmware and one procurement histor
 harvest-pattern statistics generalise to POWER9 as a whole, or reflect CINECA's specific
 procurement, is untested. The *channel* is not unique to this machine: the same non-renumbered
 `pX_coreY_temp` sensors appear on another POWER9 platform (Smith 2020). A replication on a second
-AC922 installation (Summit/Sierra telemetry, if obtainable) is the single highest-value addition
-and would also settle OI-3.
+AC922 installation is the single highest-value addition and would also help settle OI-3.
+
+**A public candidate exists, and has not been analysed.** The Summit dataset
+([doi:10.13139/OLCF/1861393](https://doi.org/10.13139/OLCF/1861393), CC BY 4.0; 9,252 POWER9
+sockets) documents a temperature column for each core position except core 13, which is absent from
+the schema on both sockets. Summit's parts have 22 of 24 cores active, so the test is direct: two
+disabled cores chosen independently would share a slice 4.3 % of the time.
+`analysis/summit_replication.py` runs it on any day of the 1-minute table and is tested on synthetic
+sockets only. The download needs a Globus login. Whether the columns are filled as documented is
+unknown until someone opens a file.
 
 ---
 
@@ -330,7 +340,7 @@ every kind of neighbour loses 24–52% of its lag-0 coupling within one sample a
 less than 0.02 out to 200 s.
 
 Two bookkeeping notes: the text's rack-bootstrap intervals for the layout scores come from
-`thermal_ibm_layout.py` (1,000 replicates), the whiskers of Fig. 6 from `layout_hypotheses.py`
+`thermal_ibm_layout.py` (1,000 replicates), the whiskers of supplement Fig. S4 from `layout_hypotheses.py`
 (500 replicates); they differ by at most 0.001. The decimation rule is recorded in `DATA.md`.
 
 ---
@@ -686,10 +696,10 @@ component failures, service policy --> map transitions (RELABEL / CPU-SWAP / NOD
 ```
 
 Four consequences the paper relies on: rack position cannot cause a map fixed before operation, but
-can proxy the installation batch (Sec. IV-G); a power difference cannot be attributed to the map
-without controlling workload and socket position (Sec. IV-L); sensor presence has several upstream
+can proxy the installation batch (Sec. 4.7); a power difference cannot be attributed to the map
+without controlling workload and socket position (Sec. 4.12); sensor presence has several upstream
 causes, so a map says which positions are disabled, not why (OI-18); and a map transition is
-evidence of, not the same thing as, a replacement (Sec. IV-I, OI-19).
+evidence of, not the same thing as, a replacement (Sec. 4.9, OI-19).
 
 ---
 
@@ -701,7 +711,7 @@ materially during this work, none because of a new measurement:
 1. **Sample size.** A three-day thermal sample overstated the within/cross-slice contrast more than
    threefold and scored the linear ordering behind a 3×4 grid (OI-1).
 2. **Preprocessing.** A one-minute alignment grid, adopted to work around an unrelated bug, inflated
-   that contrast by 1.3× (2.2× at 15 minutes); native 20 s cadence is now used (Sec. IV-E).
+   that contrast by 1.3× (2.2× at 15 minutes); native 20 s cadence is now used (Sec. 4.5).
 3. **Bookkeeping.** An intermediate revision quoted a corrected thermal figure from a different
    subsample than the one it named.
 4. **Uncertainty.** The "operationally invisible" power claim rested on an interval that treated
@@ -720,8 +730,8 @@ sampler (OI-15) and the leave-one-rack-out count (OI-9); each is recorded in its
 
 The review of 2026-09 made twenty-eight artefact requests. Most are done and are described in
 [`DATA.md`](DATA.md), [`docs/reproduce.md`](docs/reproduce.md) and the `Repository` section of
-[`CHANGELOG.md`](CHANGELOG.md). These six are **not**, and are recorded here rather than implied
-away:
+[`CHANGELOG.md`](CHANGELOG.md). These were **not**, and are recorded here rather than implied
+away (item 5 has since been closed):
 
 1. **No checksum of our own copy of the raw archives.** The twelve Zenodo records are named by DOI,
    which pins a version, but we did not record a hash per monthly tar as we downloaded it. The chain
@@ -745,8 +755,8 @@ away:
    credentials, and is probably also readable in-band on any POWER9 node (`SECURITY.md`), so there
    is no embargo argument; whether to notify anyone before publication is the authors' decision, and
    it is listed as an open question for them rather than quietly assumed either way.
-5. **No tag ties the artefact to a manuscript version.** Whether and when to tag a release matching
-   the submitted paper is the owner's decision; until then the commit hash is the only pin.
+5. **A tag now ties the artefact to a manuscript version:** `v1.1.0` matches the manuscript prepared
+   for submission on 2026-12-25. If the submitted text changes after that, a later tag has to follow.
 6. **Node identifiers stay at full granularity.** They are the upstream dataset's own pseudonyms and
    the longitudinal analysis needs them, but a node's pair of maps is unique for 93.0% of nodes, so
    the derived tables can be linked to another M100 ExaData-derived release even if it renames nodes.

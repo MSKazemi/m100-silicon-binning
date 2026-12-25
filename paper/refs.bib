@@ -1,4 +1,4 @@
-% refs.bib -- every entry re-verified on 2026-09-11 against the publisher's DOI metadata
+% refs.bib -- every entry re-verified on 2026-09-11, and its metadata again on 2026-12-25, against the publisher's DOI metadata
 % (Crossref / DataCite), the arXiv API, the primary document itself, or a frozen repository
 % commit. Entries carry metadata only: no explanatory prose.
 %
@@ -59,6 +59,18 @@
   year         = {2024},
   url          = {https://www.hpc.cineca.it/newsletter/m100-final-dismission-date/},
   note         = {{Accessed}: Sep.~11, 2026}
+}
+
+@misc{summit_dataset,
+  author       = {Shin, Woong and Ellis, J. Austin and Karimi, Ahmad Maroof and Oles, Vladyslav and
+                  Dash, Sajal and Wang, Feiyi},
+  title        = {Long term per-component power and thermal measurements of the {OLCF} {Summit}
+                  system},
+  howpublished = {Oak Ridge National Laboratory, dataset},
+  month        = apr,
+  year         = {2022},
+  doi          = {10.13139/OLCF/1861393},
+  note         = {\bibdoi{10.13139/OLCF/1861393}}
 }
 
 % ---------------------------------------------------------------- POWER9 and the AC922
@@ -202,8 +214,15 @@
   note         = {{Accessed}: Sep.~11, 2026}
 }
 
-% UNCITED, kept deliberately: the processor-ID layout it documents is now cited through
-% hostboot_p9 and ibm_p9regs. Retained as the primary source for that layout.
+@misc{openbmc_ac922,
+  author       = {{OpenBMC}},
+  title        = {{AC922} ({Witherspoon}) on-chip-controller sensor labels (\texttt{occ-hwmon.1.conf}, \texttt{occ-hwmon.2.conf})},
+  howpublished = {GitHub repository \texttt{openbmc/meta-ibm}, commit \texttt{c203fa3}},
+  year         = {2021},
+  url          = {https://github.com/openbmc/meta-ibm/tree/c203fa3/recipes-phosphor/sensors/phosphor-hwmon/witherspoon},
+  note         = {{Accessed}: Dec.~25, 2026}
+}
+
 @misc{skiboot_dt,
   author       = {{OpenPOWER}},
   title        = {skiboot {POWER9} processor-ID layout (\texttt{include/chip.h}) and
@@ -211,7 +230,7 @@
   howpublished = {skiboot release v7.1},
   year         = {2023},
   url          = {https://github.com/open-power/skiboot/tree/v7.1},
-  note         = {{Accessed}: Sep.~11, 2026}
+  note         = {{Accessed}: Dec.~25, 2026}
 }
 
 % ---------------------------------------------------------------- method

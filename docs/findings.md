@@ -17,7 +17,7 @@ also deconfigure a single core (POWER9 User's Manual v2.1, p. 311), and an 8-cor
 one core per slice, so slice granularity is not automatic.
 
 Yet it is exactly what the telemetry shows: **1,962 of 1,962 sockets** have their disabled cores
-forming complete `(2k, 2k+1)` pairs, with no exception on 1.52 million clean socket-days. Slice
+forming complete `(2k, 2k+1)` pairs, with no exception on any of the 1,671,041 socket-days that report 16 cores. Slice
 granularity is a property of these 16-core parts, not a constraint of the die.
 
 ## The map is per-die, not per-SKU
@@ -95,13 +95,16 @@ maximised Welch *t* is not itself a p-value:
   models defined on the 495 valid maps
 - Leave-one-rack-out: **49 of 49** fits split the remaining racks exactly as the full data do
 - Nested held-out prediction (boundary re-found without the held-out rack): **47 of 49 racks
-  (95.9%)** assigned to their inferred lot
+  (95.9%)** on the side of the boundary the full data give; the lots are inferred, so
+  this is agreement, not accuracy. The exceptions are racks 33 (a near tie) and 47, where slice 0 is
+  harvested on 28 of 40 sockets against 38.0% in the rest of Lot B (p = 0.003, search over racks
+  included; `rack_outliers.py`), so Lot B is not fully homogeneous
 
 The two lots differ enormously — slice 0 is harvested on 88.2% of one and 39.3% of the other — and
-the geometric alternative is excluded: once the lot is accounted for, correlations with machine-room
+the geometric alternative is not supported: once the lot is accounted for, correlations with machine-room
 position vanish, and the boundary falls between adjacent cabinets of one row. Dies that arrive
-later in Lot A racks do not take on the Lot A signature (61% vs 88% slice-0 harvested), so it
-travels with the dies. Procurement batches are the most plausible reading; no delivery record
+later in Lot A racks do not take on the Lot A signature (61% vs 88% slice-0 harvested), which points
+to the parts first installed, although the intervals do not exclude a moderate rack effect. Procurement batches are the most plausible reading; no delivery record
 confirms it.
 
 ## Configurations are static, and change at reboot
@@ -154,7 +157,8 @@ class's precision.
 
 Negative results, reported as carefully as the positive ones.
 
-**The map does not usefully predict which dies get replaced.** Held-out risk-set concordance is
+**The map does not usefully predict which dies leave their node.** (About half of the 85
+departures are moves to another node, not replacements.) Held-out risk-set concordance is
 **0.55** (95% CI [0.48, 0.61]) against a rack-permutation null of 0.50 ± 0.04 (p = 0.12), and
 adding the map does not improve the held-out survival likelihood. No hazard-ratio interval excludes
 1. This is bounded rather than absolute: a hazard increase above 21% per SD of a continuous map

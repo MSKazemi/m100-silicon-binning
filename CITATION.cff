@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 title: >-
-  Which 16 of 24? Per-Die Silicon Harvest Maps, Hardware Lots and Core
-  Guarding from Supercomputer Telemetry
+  Which 16 of 24? Per-Die Silicon Harvest Maps and Hardware Lots
+  from Supercomputer Telemetry
 message: >-
   If you use this software or its findings, please cite the accompanying
   manuscript. The manuscript is an unpublished preprint; update this entry when
@@ -18,6 +18,12 @@ authors:
     family-names: Bidollahkhani
     email: michael.bkhani@uni-goettingen.de
     affiliation: University of Göttingen, Germany
+  - given-names: Fatemeh
+    family-names: Bozorgi
+    email: fatemeh.bozorgi2@unibo.it
+    affiliation: >-
+      Department of Electrical, Electronic and Information Engineering,
+      University of Bologna, Italy
   - given-names: Julian Martin
     family-names: Kunkel
     email: julian.kunkel@gwdg.de
@@ -31,31 +37,21 @@ authors:
 repository-code: https://github.com/MSKazemi/m100-silicon-binning
 url: https://mskazemi.com/m100-silicon-binning/
 abstract: >-
-  Vendors sell large processor dies as lower-core-count parts by disabling
-  cores, defective or not, without saying which. On CINECA's Marconi100
-  supercomputer the baseboard management controller exposes one thermal sensor
-  per core position without renumbering survivors, so the positions that never
-  report form each die's harvest map. From public telemetry we recover maps for
-  1,962 POWER9 sockets over 1.67 million socket-days. In every map the eight
-  disabled cores of the 24-core die form four complete slices, core pairs
-  sharing an L2/L3 block, although the hardware can disable single cores; 443
-  of 495 possible patterns occur, varying from die to die. Disabled slices
-  cluster above all within the six quads, slice pairs adjacent in IBM's chip
-  diagram, where thermal coupling across 1,948 sockets is also strongest. A
-  sharp boundary at rack 22, which places 47 of 49 held-out racks in the
-  right lot, separates two populations of parts with different disable statistics, most plausibly
-  procurement lots. An independent boot signal places a boot inside 133 of 136
-  steady-state map changes and never shows a change without one. Nine
-  steady-state core-guard episodes, removing a slice or core at boot, are each
-  matched by the operating system's own CPU count, whose window brackets the
-  sensor one. Maps travel with their dies, so map
-  changes trace processors between nodes: sockets change die at 2.1% per year,
-  but new processors enter at an inferred 1.0-1.2%. An equivalence analysis
-  bounds the map's association with socket power to a few watts, below the
-  spread between nominally identical sockets, and a survival model finds no
-  useful prediction of which dies get replaced.
-  The disclosure lies in which sensors exist, not their values, so coarser
-  sampling does not remove it.
+  Vendors sell large processor dies as lower-core-count parts by disabling cores,
+  without saying which. On CINECA's Marconi100 the baseboard management controller
+  exposes one thermal sensor per core position and does not renumber the survivors, so
+  the positions that never report form each die's harvest map. From 1.67 million
+  socket-days of public telemetry we recover maps for 1,962 POWER9 sockets. In every map
+  the eight disabled cores of the 24-core die form four complete slices, core pairs
+  sharing an L2/L3 block. Disabled slices cluster mainly within the quads IBM documents.
+  A boundary at rack 22 separates two hardware populations, most plausibly procurement
+  lots; 47 of 49 held-out racks agree with it. Maps change rarely: 99 of 103
+  steady-state changes with boot data coincide with a reboot, against 49 expected for
+  equally long intervals. Tracing maps between nodes separates a 2.1% annual die-change
+  rate from an inferred 1.0-1.2% rate of new processors. The map's association with
+  socket power stays within 7.4 W, on a mean of 69 W, in every design tested, and it
+  does not usefully predict which dies leave their node. The disclosure lies in which
+  sensors exist, not in their values, so coarser sampling does not remove it.
 keywords:
   - silicon harvesting
   - core harvesting
@@ -70,11 +66,9 @@ keywords:
   - Marconi100
   - reproducible research
 license: MIT
-# v1.0.0 is the only tagged release. The abstract above describes the corrected results of
-# the 2026-09 review round, which are in the repository but not yet tagged (CHANGELOG.md,
-# Unreleased); cite the commit if you need exactly those numbers.
-version: 1.0.0
-date-released: '2026-08-08'
+# v1.1.0 supersedes v1.0.0, several of whose numbers were corrected (CHANGELOG.md).
+version: 1.1.0
+date-released: '2026-12-25'
 references:
   - type: article
     title: >-

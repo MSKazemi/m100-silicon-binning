@@ -1,4 +1,4 @@
-"""Fig. 10, rebuilt to show all three collectors that corroborate the guard episodes.
+"""The core-guard figure, rebuilt to show all three collectors that corroborate the guard episodes.
 
 The shipped version plotted only the BMC per-core grid. But the paper's claim about these
 episodes is not "a sensor went quiet" -- it is that *three independent collectors agree*: the BMC
@@ -71,8 +71,9 @@ cov = cov.dropna(subset=['boot_max']).sort_values(['node', 'day'])
 cov['prev'] = cov.groupby('node')['boot_max'].shift()
 cov['rebooted'] = (cov.boot_ndistinct > 1) | (cov.prev.notna() & (cov.boot_max != cov.prev))
 
-fig, axes = plt.subplots(3, 1, figsize=(6.9, 5.9),
-                         gridspec_kw={'hspace': .95})
+# Side by side at full text width: stacked in one column, the strip labels were unreadable.
+fig, axes = plt.subplots(1, 3, figsize=(7.1, 1.95), sharey=True,
+                         gridspec_kw={'wspace': .07, 'width_ratios': [10, 8, 9]})
 
 for ax, (n, s, d0, d1, lost) in zip(axes, EPISODES):
     lo = pd.Timestamp(d0, tz='UTC') - pd.Timedelta(days=3)
@@ -110,24 +111,36 @@ for ax, (n, s, d0, d1, lost) in zip(axes, EPISODES):
     # "configured but SILENT" cells also carry a hatch and survive greyscale printing.
     for c_, j_ in zip(*np.where(grid == 3)):
         ax.add_patch(plt.Rectangle((j_, c_), 1, 1, fill=False, hatch='////', ec='#7b341e', lw=0.0))
-    ax.set_ylim(30.5, 0)                       # room for the two strips below the grid
-    ax.set_yticks([x + .5 for x in (0, 8, 16, 23)])
-    ax.set_yticklabels([0, 8, 16, 23], fontsize=6)
-    ax.set_ylabel('BMC core index', fontsize=7)
+    ax.set_ylim(32.2, 0)                       # room for the two strips below the grid
+    ax.set_yticks([x + .5 for x in (0, 8, 16, 23)] + [26.4, 30.2])
+    ax.set_yticklabels([0, 8, 16, 23, 'OS CPUs', 'reboot'], fontsize=6.5)
+    ax.tick_params(length=2)
+    if ax is axes[0]:
+        ax.set_ylabel('BMC core index', fontsize=7)
 
     # ---- strip 1: the OS's own logical-CPU count
-    o = os_[(os_.node == n)].set_index('day')['value'].to_dict()
+    # A day on which the count changes has one row per value. Keeping one row per day dropped the
+    # 120 on node 411's first and last day (2021-11-12 and 11-16), and with it the fact that the OS
+    # window brackets the BMC one; such a day is now drawn split, 120 over 128.
+    o = os_[(os_.node == n)].groupby('day')['value'].agg(lambda x: sorted(set(x))).to_dict()
     for j, d in enumerate(days):
-        v = o.get(pd.Timestamp(d))
+        vs = o.get(pd.Timestamp(d))
+        if vs is not None and len(vs) > 1:
+            ax.add_patch(plt.Rectangle((j, 24.9), 1, 1.75, fc=ORANGE, ec='white', lw=.3))
+            ax.add_patch(plt.Rectangle((j, 26.65), 1, 1.45, fc=BLUE, ec='white', lw=.3))
+            ax.text(j + .5, 25.85, str(int(vs[0])), ha='center', va='center', fontsize=5,
+                    color='white')
+            continue
+        v = None if vs is None else vs[0]
         if v is None:
             col, txt = '#f7fafc', '·'
         elif v == 128:
             col, txt = BLUE, ''
         else:
             col, txt = ORANGE, str(int(v))
-        ax.add_patch(plt.Rectangle((j, 25.2), 1, 2, fc=col, ec='white', lw=.3))
+        ax.add_patch(plt.Rectangle((j, 24.9), 1, 3.2, fc=col, ec='white', lw=.3))
         if txt:
-            ax.text(j + .5, 26.2, txt, ha='center', va='center', fontsize=5,
+            ax.text(j + .5, 26.5, txt, ha='center', va='center', fontsize=6,
                     color='white' if txt != '·' else GREY)
 
     # ---- strip 2: the independent boot signal
@@ -135,29 +148,24 @@ for ax, (n, s, d0, d1, lost) in zip(axes, EPISODES):
     for j, d in enumerate(days):
         v = cv.get(pd.Timestamp(d))
         col = '#f7fafc' if v is None else (GREEN if v else PALE)
-        ax.add_patch(plt.Rectangle((j, 27.6), 1, 2, fc=col, ec='white', lw=.3))
+        ax.add_patch(plt.Rectangle((j, 28.7), 1, 3.2, fc=col, ec='white', lw=.3))
         if v:
-            ax.text(j + .5, 28.6, 'boot', ha='center', va='center', fontsize=4.6,
+            ax.text(j + .5, 30.3, 'boot', ha='center', va='center', fontsize=5.6,
                     color='white')
 
-    # labels go to the RIGHT of the grid; on the left they collide with the core tick labels
-    ax.text(len(days) + .25, 26.2, 'OS CPUs', ha='left', va='center', fontsize=6)
-    ax.text(len(days) + .25, 28.6, 'reboot', ha='left', va='center', fontsize=6)
-    ax.set_xlim(0, len(days) + 2.6)
+    ax.set_xlim(0, len(days))
     ax.set_xticks(np.arange(len(days)) + .5)
     ax.set_xticklabels([str(pd.Timestamp(d).date())[5:] for d in days],
-                       fontsize=5.5, rotation=90)
+                       fontsize=6, rotation=90)
     covered = any(o.get(pd.Timestamp(d)) is not None for d in days)
-    note = '' if covered else '  (before Ganglia collection: no OS or boot coverage)'
-    after = (f'; different map from {str(newmap_from.date())[5:]}' if newmap_from is not None
-             else '; same map restored')
-    ax.set_title(f'node {n} p{s}: slice {lost[0] // 2} (cores {lost[0]},{lost[1]}) silent '
-                 f'{d0[5:]}–{d1[5:]}{after}{note}', fontsize=7)
+    after = (f'new map from {str(newmap_from.date())[5:]}' if newmap_from is not None
+             else 'same map restored' + ('' if covered else ' (no OS or boot data)'))
+    ax.set_title(f'{n} p{s}, {d0[:4]}: cores {lost[0]},{lost[1]} silent\n{after}', fontsize=6.6)
     ax.grid(False)
     for sp in ax.spines.values():
         sp.set_visible(False)
 
-axes[0].legend(handles=[
+fig.legend(handles=[
     Patch(fc=PALE, ec=GREY, lw=.3, label='harvested (not configured)'),
     Patch(fc=BLUE, label='configured, fully sampled'),
     Patch(fc='#90cdf4', label='configured, partial'),
@@ -167,7 +175,8 @@ axes[0].legend(handles=[
     Patch(fc=LAVENDER, label='old map, replaced'),
     Patch(fc=GREEN, label='reboot observed'),
     Patch(fc='#f7fafc', ec=GREY, lw=.3, label='no coverage')],
-    fontsize=5.8, ncol=4, frameon=False, loc='upper center', bbox_to_anchor=(.5, 1.72))
+    fontsize=6.3, ncol=4, frameon=False, loc='lower center', bbox_to_anchor=(.5, 1.04),
+    columnspacing=1.2, handlelength=1.6)
 
 fig.savefig(FIG / 'f9_guard_episodes.pdf')
 fig.savefig(SCRATCH / 'f9.png', dpi=150)

@@ -88,10 +88,10 @@ plt.close(fig)
 print('wrote f13_model_check.pdf')
 
 
-# ------------------------------------------------------------------ 3. two null results
+# ------------------------------------------------------------------ 3. die departure (a bounded null)
 fit = json.load(open(root / 'survival_fit.json'))
 cix = json.load(open(root / 'survival_cindex.json'))
-fig, (axL, axR) = plt.subplots(1, 2, figsize=(7.0, 2.3))
+fig, axL = plt.subplots(figsize=(3.4, 2.1))
 
 # --- left: hazard-ratio forest (binary features 0->1, continuous per SD); survival.py v2:
 # die-tracked endpoint, grouped proportional hazards with a monthly baseline, rack bootstrap.
@@ -114,14 +114,18 @@ axL.set_xticks([], minor=True)
 axL.get_xaxis().set_major_formatter(
     matplotlib.ticker.FuncFormatter(lambda v, _: f'{v:g}'))
 axL.set_xlim(0.28, 3.8)
-axL.set_xlabel('replacement hazard ratio (95% rack-bootstrap CI)')
+axL.set_xlabel('die-departure hazard ratio (95% CI)')
 axL.invert_yaxis()
 c, (clo, chi) = cix['cindex'], cix['cindex_ci95']
-axL.set_title(f'no map feature significantly predicts replacement\n'
-              f'{fit["n_events"]} events, {fit["n_months"]:,} die-months; '
-              f'held-out C = {c:.2f} [{clo:.2f}, {chi:.2f}]', fontsize=7.5, color=INK)
+fig.savefig(FIG / 'f14_null_results.pdf'); fig.savefig(SCRATCH / 'f14.png', dpi=150)
+plt.close(fig)
+print('wrote f14_null_results.pdf')
 
-# --- right: side-channel recovery against the mean number of samples per core surviving into
+
+# ------------------------------------------------------------------ 4. cost of the disclosure
+fig, axR = plt.subplots(figsize=(3.4, 2.75))
+
+# Side-channel recovery against the mean number of samples per core surviving into
 # the window (side_channel.py / side_channel_raw.py). Curves: independent (Poisson) deletion
 # with a surviving sample needed on every active core, or on every active slice; circles:
 # independent deletion of the empirical per-core counts; squares: whole timestamps deleted
@@ -152,12 +156,12 @@ one = F.index(0.999)
 x1, y1 = (sc['iid']['windows']['1']['mean_surviving_per_core'][one],
           sc['iid']['windows']['1']['p_exact'][one])
 arrow = dict(arrowstyle='-', lw=.7, shrinkA=0, shrinkB=3)
-axR.annotate(f'99.9% deleted\n1 day: {y1:.2f}', (x1, y1), xytext=(0.034, 0.60),
+axR.annotate(f'99.9% deleted\n1 day: {y1:.2f}', (x1, y1), xytext=(16, 0.62),
              textcoords='data', fontsize=6.3, color=BLUE, ha='left', va='center',
              arrowprops=dict(color=BLUE, **arrow))
 m31 = sc['iid']['windows']['31']
 xm, ym = m31['mean_surviving_per_core'][F.index(0.9999)], m31['p_exact'][F.index(0.9999)]
-axR.annotate(f'99.99% deleted\n1 month: {ym:.2f}', (xm, ym), xytext=(30, 0.60),
+axR.annotate(f'99.99% deleted\n1 month: {ym:.2f}', (xm, ym), xytext=(30, 0.86),
              textcoords='data', fontsize=6.3, color=BLUE, ha='left', va='center',
              arrowprops=dict(color=BLUE, **arrow))
 pub = sc['raw']['window'][0]['p_exact']                    # one 20 s interval, measured
@@ -169,21 +173,19 @@ med = sc['single_interval_model']['median_samples_per_core']
 day1 = sc['measured_days'][0]['exact']
 axR.plot([med], [day1], 'D', color=GREEN, ms=5, mec='white', mew=1, zorder=4)
 axR.annotate(f'as published:\n{med:,.0f}/core/day', (med, day1),
-             xytext=(700, 0.80), textcoords='data', fontsize=6.3, color=GREEN, ha='left',
+             xytext=(2600, 0.62), textcoords='data', fontsize=6.3, color=GREEN, ha='left',
              va='center', arrowprops=dict(color=GREEN, **arrow))
 axR.set_xscale('log')
 axR.set_xlim(0.028, 2e5)
 axR.set_xlabel('mean surviving samples per core in the window')
 axR.set_ylabel('P(exact map recovered)')
 axR.set_ylim(-.05, 1.12)
-axR.legend(fontsize=5.4, frameon=False, loc='lower right', handletextpad=.3, borderaxespad=.2,
-           labelspacing=.25)
-axR.set_title('pooling days undoes random deletion', fontsize=7.5, color=INK)
-print(f'f14 left: {fit["n_events"]} events, {fit["n_months"]} die-months, C {c:.3f} '
-      f'[{clo:.3f}, {chi:.3f}]; right: 99.9% 1 d {y1:.4f}, 99.99% 31 d {ym:.5f}, '
+axR.legend(fontsize=6, frameon=False, loc='upper center', bbox_to_anchor=(.45, 1.27), ncol=2,
+           handletextpad=.4, columnspacing=1, labelspacing=.3)
+print(f'f14: {fit["n_events"]} events, {fit["n_months"]} die-months, C {c:.3f} '
+      f'[{clo:.3f}, {chi:.3f}]; f17: 99.9% 1 d {y1:.4f}, 99.99% 31 d {ym:.5f}, '
       f'one interval {pub:.5f}, one day {day1:.5f}')
 
-fig.tight_layout()
-fig.savefig(FIG / 'f14_null_results.pdf'); fig.savefig(SCRATCH / 'f14.png', dpi=150)
+fig.savefig(FIG / 'f17_side_channel.pdf'); fig.savefig(SCRATCH / 'f17.png', dpi=150)
 plt.close(fig)
-print('wrote f14_null_results.pdf')
+print('wrote f17_side_channel.pdf')

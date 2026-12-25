@@ -148,9 +148,9 @@ from matplotlib.patches import Rectangle  # noqa: E402
 plt.rcParams.update({'font.size': 8, 'axes.grid': True, 'grid.alpha': .3,
                      'figure.dpi': 140, 'savefig.bbox': 'tight'})
 FIG = root.parent / 'paper' / 'figures'; FIG.mkdir(parents=True, exist_ok=True)
-fig, ax = plt.subplots(figsize=(4.2, 2.7))
-# inset: IBM's layout, schematic -- slices at the diagram's positions, the index path through them
-axs = ax.inset_axes([0.6, 0.015, 0.395, 0.82])
+fig, (ax, axs) = plt.subplots(1, 2, figsize=(7.1, 2.9),      # supplement, full text width
+                              gridspec_kw={'width_ratios': [1.75, 1], 'wspace': .08})
+# right: IBM's layout, schematic -- slices at the diagram's positions, the index path through them
 axs.set_facecolor('w')
 xy = IBM_XY.copy()
 w, h = 0.42, 0.21
@@ -210,9 +210,9 @@ ax.axvline(null.mean(), color='k', lw=.8)
 ax.set_yticks(y); ax.set_yticklabels(labs, fontsize=7.5)
 ax.set_xlabel('corr(layout distance, thermal coupling)\n(more negative = better fit)', fontsize=8)
 ax.invert_yaxis()
-ax.set_xlim(min(vals) * 1.18, 1.1)
+ax.set_xlim(min(vals) * 1.12, 0.32)
 ax.set_xticks([-0.8, -0.6, -0.4, -0.2, 0.0, 0.2])
-ax.legend(fontsize=7, frameon=False, loc='upper center', bbox_to_anchor=(0.3, -0.24), ncol=1)
+ax.legend(fontsize=7, frameon=False, loc='upper center', bbox_to_anchor=(0.36, -0.24), ncol=2)
 fig.savefig(FIG / 'f5_layout_hypotheses.pdf'); plt.close(fig)
 old = FIG / 'f5_mds_layout.pdf'
 if old.exists():

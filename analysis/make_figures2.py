@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 matplotlib.use('Agg')
+import matplotlib.dates as mdates   # noqa: E402
 import matplotlib.pyplot as plt   # noqa: E402
 
 root = Path(__file__).resolve().parent.parent
@@ -59,7 +60,7 @@ def fig12():
     ax.set_title('per-slice harvest rate by month (population marginals): max across-month SD '
                  f'{BP["pop_max_sd_pp_all_months"]:.2f} pp, fixed cohort {BP["bal_max_sd_pp"]:.2f} pp',
                  fontsize=8)
-    ax.set_ylim(23, 67.5)
+    ax.set_ylim(23, 73)        # headroom, so the legend clears the slice-0 line
     ax.legend(fontsize=6.0, frameon=False, ncol=7, loc='upper right', handlelength=1.4,
               columnspacing=.8)
     fig.savefig(FIG / 'f8_month_stability.pdf', metadata=PDF_META)
@@ -90,13 +91,16 @@ def fig14():
     ax.bar(pd.to_datetime(vc.index), vc.values, width=6, color=BLUE)
     top = vc.idxmax()
     ax.annotate(f'{vc.max()} transitions\non {top}', (pd.Timestamp(top), vc.max()),
-                xytext=(28, -6), textcoords='offset points', fontsize=6.5, color=RED,
+                xytext=(28, -18), textcoords='offset points', fontsize=6.5, color=RED,
                 arrowprops=dict(arrowstyle='->', color=RED, lw=.8))
     ax.axvspan(pd.Timestamp('2020-03-01'), pd.Timestamp('2020-06-01'), color='#a0aec0', alpha=.30,
                lw=0, label='commissioning (excluded)')
     ax.legend(fontsize=6.5, frameon=False, loc='upper right')
     ax.set_ylabel('configuration transitions')
     ax.set_xlabel('date')
+    ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=(1, 4, 7, 10)))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m'))
+    ax.tick_params(axis='x', labelsize=6.5)
     ax.set_title(f'{len(T)} transitions over 2.5 years, on {T.dt.date.nunique()} distinct dates',
                  fontsize=8)
     fig.savefig(FIG / 'f10_transition_dates.pdf')

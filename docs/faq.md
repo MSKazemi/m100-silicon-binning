@@ -152,7 +152,7 @@ Each index is a fixed core position, and IBM documents where: its POWER9 Registe
 (Vol. 1, v1.2, Fig. 2) labels the core chiplets EC00–EC23, the core numbers the per-core sensors
 carry, and places the six quads in two bands of three, each quad's four cores stacked. So the
 index is not a left-to-right line: index neighbours are die neighbours only within a quad. Thermal
-coupling confirms the quads, but beyond them it follows how the surviving cores are numbered, so it
+coupling is consistent with the quads, but beyond them it follows how the surviving cores are numbered, so it
 does not measure the geometry — the best one-dimensional ordering it finds (the index order, 2nd of
 all 12!/2) is the numbering, not a row of slices on the die. The clustering is spatial at the scale
 of a quad, by IBM's diagram.

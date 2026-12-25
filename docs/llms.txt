@@ -32,16 +32,16 @@ survivors, every socket would report indices 0-15 and there would be one pattern
 ## Key findings
 
 - Every map disables whole POWER9 slices (a core pair sharing L2/L3): 1,962 of 1,962 maps, no
-  exception on 1.52 million clean socket-days, although POWER9 can disable single cores.
+  exception on the 1,671,041 socket-days that report 16 cores, although POWER9 can disable single cores.
 - The map is per-die, not per-SKU: 443 of 495 possible patterns observed.
 - Harvested slices cluster, above all within POWER9 quads: 20 of 66 slice pairs are family-wise
   significant against 100,000 exchangeable curveball draws, and the six largest excesses are the
   six same-quad pairs, which IBM's chip diagram places side by side.
 - The sensor index is IBM's core numbering. IBM's chip diagram places the quads in two bands of
-  three; thermal coupling over 1,948 sockets confirms the quads but beyond them follows how the
+  three; thermal coupling over 1,948 sockets is consistent with the quads but beyond them follows how the
   surviving cores are numbered, so the die layout rests on IBM's documentation, not on telemetry.
 - A rack-aligned lot boundary at rack 22, most plausibly two procurement lots: permutation-calibrated
-  p = 2.5e-4, and 47 of 49 held-out racks placed in their inferred lot.
+  p = 2.5e-4, and 47 of 49 held-out racks agree with it (the lots are inferred).
 - Configuration changes coincide with reboots, measured against an independent boot signal:
   126 of 132 transitions, against 47.6% expected from length-matched controls (the raw per-node-day
   reboot rate, 1.74%, is not the comparator: a transition spans a multi-day reporting gap); dated by
@@ -51,7 +51,7 @@ survivors, every socket would report indices 0-15 and there would be one pattern
 - Sockets change die at 2.1% per socket-year (rack-clustered 95% CI [1.6, 2.7]) with no asset
   database; 50 of the 96 changes are dies moved from another socket, so new processors enter at an
   inferred 1.0-1.2% per socket-year.
-- The map does not usefully predict which dies get replaced: held-out risk-set concordance 0.55
+- The map does not usefully predict which dies leave their node: held-out risk-set concordance 0.55
   (95% CI [0.48, 0.61]) against a rack-permutation null of 0.50 +/- 0.04 (p = 0.12).
 - Its association with socket power is bounded and small: +2.7, -1.5 and -1.0 W over each map
   summary's full range, 90% CIs within +/-5.6 W, against a +/-5 W margin (two of three equivalent).

@@ -1,0 +1,167 @@
+% Supplementary material for paper.tex. Stands alone: run pdflatex twice, no bibliography.
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+
+\begin{document}
+\title{Supplementary Material\\ Which 16 of 24? Per-Die Silicon Harvest Maps and Hardware Lots from
+Supercomputer Telemetry}
+\author{Mohsen~Seyedkazemi~Ardebili, Michael~Bidollahkhani, Fatemeh~Bozorgi,
+Julian~Martin~Kunkel, and~Andrea~Bartolini}
+\markboth{Seyedkazemi Ardebili \MakeLowercase{\textit{et al.}}: Supplementary Material}{}
+\maketitle
+
+This supplement holds five checks that support the paper but are not needed to follow it. Terms,
+symbols and populations are as defined there.
+
+\section{Temporal resolution of the thermal analysis}
+Core temperatures are sampled every 20\,s. Table~\ref{tab:grid} repeats the thermal contrast after
+averaging onto coarser grids. Averaging inflates every correlation, within-slice more than
+cross-slice, so the contrast grows from $+0.063$ to $+0.140$. The ordering and the layout score hardly
+move. The paper quotes the native-resolution figure throughout. The slice-level contrast mixes
+same-quad and cross-quad neighbours, which the paper separates.
+
+\begin{table}[t]\centering\caption{Effect of the alignment grid on the slice-level contrast.}
+\label{tab:grid}\footnotesize
+\begin{tabular}{lrrrr}\toprule
+Grid & rows/socket & within & cross & $1\times12$ fit\\\midrule
+\textbf{20\,s (native)} & \textbf{133{,}907} & \textbf{+0.377} & \textbf{+0.314} & \textbf{$-0.787$}\\
+1\,min & 44{,}640 & +0.411 & +0.329 & $-0.773$\\
+5\,min & 8{,}928 & +0.466 & +0.351 & $-0.766$\\
+15\,min & 2{,}976 & +0.508 & +0.368 & $-0.767$\\
+\bottomrule\end{tabular}
+\\[2pt]\footnotesize A 180-socket subsample, held fixed so that only the grid varies; its 20\,s row
+therefore differs slightly from the 1{,}948-socket census in the paper ($+0.372$/$+0.312$, fit
+$-0.791$). \emph{Fit}: score of the index order against thermal coupling.
+\end{table}
+
+\section{Adequacy of the pairwise-interaction model}
+We draw 10{,}000 replicate data sets from the fitted model, refit each (a parametric bootstrap, not a
+posterior-predictive check), and compare them with the data. The model is fitted to the per-slice
+counts and the adjacency total, so the full pattern distribution, the number of distinct patterns and
+the largest gap between harvested slices are all checks on quantities it was not fitted to.
+
+The model passes some of these checks and fails others. The number of distinct patterns is reproduced (443 observed
+against $436.4\pm6.3$ replicated, $p=0.16$). The pattern-frequency discrepancy is not: 955.6
+observed against $481.5\pm31.1$ replicated (none as large, $p=1/(B+1)=10^{-4}$), and the observed
+maps are systematically more compact than the model predicts (mean maximum gap 4.469
+against $4.685\pm0.044$, $p=10^{-4}$). The residual co-harvest matrix (Fig.~\ref{fig:ppc}) shows where the model fails: because $\gamma$ is fitted to the \emph{total}
+adjacency, the model reproduces that total by construction but distributes it wrongly across the
+die, over-predicting co-harvest at slices $(7,8)$, $(3,4)$ and $(5,6)$ (simulation-calibrated
+$z=-7.2$, $-5.7$, $-5.0$) and under-predicting it at $(0,1)$, $(0,2)$ and $(7,10)$ ($+9.2$, $+6.1$,
+$+5.0$); 10 of 66 cells lie outside the simultaneous 95\,\% band, and the $(7,8)$ miss recurs in
+each lot fitted alone. A single, position-independent adjacency term does not capture the spatial structure, and the misfit is systematic: adjacency within a quad (slices $2m,2m{+}1$) carries
+$\gamma=+0.92\pm0.04$, across quads only $+0.28\pm0.06$ (difference $z=+13.9$, racks resampled),
+and even that split leaves a residual misfit. The term still captures a large
+part of it (the same discrepancy against the no-clustering model is 1631.9), so $\gamma$
+summarises a real effect rather than an artefact.
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{f13_model_check.pdf}
+\caption{Model-replicate residuals of the pairwise-interaction model: observed minus
+model-expected co-harvest counts, each standardised by its distribution over 10{,}000 refitted
+parametric replicates (simulation-calibrated $z$; dots mark cells outside the simultaneous 95\,\%
+band). The model is fitted to the \emph{total} adjacency, so it matches that total but misplaces
+it, over-predicting at $(7,8)$, $(3,4)$, $(5,6)$ and under-predicting at $(0,1)$, $(0,2)$, $(7,10)$.
+The residual adjacency is real but not position-independent.}\label{fig:ppc}\end{figure}
+
+\section{Sensitivity to the analysis choices}
+Table~\ref{tab:sens} varies the clean-day threshold and the rule that summarises a socket's clean days
+into one map.
+
+\begin{table}[t]\centering\caption{Sensitivity to the analysis choices.}\label{tab:sens}
+\footnotesize
+\begin{tabular}{lrrrr}\toprule
+Choice & Sockets & Patt. & $P(s_0)$ & $t$\\\midrule
+\multicolumn{5}{l}{\emph{clean-day threshold}}\\
+0.50 & 1{,}962 & 442 & 61.2\,\% & 26.6\\
+0.80 & 1{,}962 & 442 & 61.2\,\% & 26.6\\
+\textbf{0.90} & \textbf{1{,}962} & \textbf{443} & \textbf{61.2\,\%} & \textbf{26.6}\\
+0.95 & 1{,}962 & 443 & 61.2\,\% & 26.6\\
+0.99 & 1{,}960 & 443 & 61.2\,\% & 26.6\\\midrule
+\multicolumn{5}{l}{\emph{map rule, threshold fixed at 0.90}}\\
+\textbf{mode} & \textbf{1{,}962} & \textbf{443} & \textbf{61.2\,\%} & \textbf{26.6}\\
+first clean day & 1{,}962 & 442 & 61.6\,\% & 28.4\\
+last clean day & 1{,}962 & 443 & 61.1\,\% & 25.9\\
+strict & 1{,}756 & 436 & 60.8\,\% & 28.0\\
+\bottomrule\end{tabular}
+\\[2pt]\footnotesize Settings used in the paper are in bold. $t$ is the Welch statistic for the
+lot contrast. Retained clean socket-days fall from 1{,}607{,}604 at threshold 0.50 to 1{,}324{,}982
+at 0.99; \emph{strict} keeps only sockets whose every clean day is identical. At 0.50 and 0.80
+one pattern drops out: node~806 p0, its only carrier, holds its two main maps on 358 and 357 of
+781 clean days, so its mode flips with the threshold.
+\end{table}
+
+\textbf{Clean-day threshold.} Moving it from 0.50 to 0.99 discards 18\,\% of socket-days and leaves
+the same 1{,}962 sockets (1{,}960 at 0.99), 442--443 patterns, a 61.2\,\% slice-0 rate and an unchanged
+lot contrast.
+
+\textbf{Map rule.} Taking the first clean day instead of the mode changes 163 of 1{,}962 maps
+(8.3\,\%) and taking the last changes 49 (2.5\,\%). These are sockets that undergo a transition; the
+asymmetry reflects that commissioning-era configurations are the ones later replaced. The
+\emph{strict} rule keeps only sockets whose every clean day is identical, 1{,}756 sockets or 89.5\,\%,
+and still reproduces the boundary at $t=28.0$.
+
+\textbf{Null draws.} Chains from the observed matrix and from a maximally structured one with the same
+margins agree within 30 global trades ($\hat R=1.000$), and 10{,}000 draws of the sequential sampler
+give $z=-20.5$ against $-20.7$ from the 100{,}000 draws used in the paper.
+
+\section{Stability and dates of change}
+Fig.~\ref{fig:stab} shows the per-slice harvest rate month by month, for all clean socket-days and for
+a fixed cohort of sockets. The largest across-month standard deviation is 0.25 percentage points.
+Fig.~\ref{fig:trans} dates all 235 configuration transitions; they involve 132 nodes on 81 distinct
+dates, with the largest cluster inside the commissioning window.
+
+\begin{figure*}[t]\centering\includegraphics[width=.8\textwidth]{f8_month_stability.pdf}
+\caption{Per-slice harvest rate by month: all clean socket-days (solid; 2020-04 has none) and a
+fixed cohort of 1{,}900 sockets seen every post-commissioning month (dotted). Largest across-month
+standard deviation: 0.25 percentage points (cohort 0.22). This is population stability; per-socket
+staticity is treated in the paper.}\label{fig:stab}\end{figure*}
+
+\begin{figure*}[t]\centering\includegraphics[width=.8\textwidth]{f10_transition_dates.pdf}
+\caption{Configuration transitions over the full record. 2020-03-20 alone accounts for 63, all
+inside the commissioning window (shaded) that the paper excludes; the
+steady-state period shows no comparable cluster.}
+\label{fig:trans}\end{figure*}
+
+\section{Layout scores and support of the thermal analysis}
+IBM documents where each core sits on the die; the thermal data are only a check on that layout. We
+score each candidate layout by the Pearson correlation, over the 66 slice pairs with equal weight,
+between its slice distance and the slices' thermal similarity (the mean of their four cross-slice
+core-pair correlations). Coupling falls with distance, so a better layout scores more negative.
+
+Over all 1{,}948 sockets the index order scores $-0.791$ (95\,\% CI $[-0.800,-0.778]$, resampling
+racks; random-ordering null $-0.003\pm0.123$, $z=-6.41$, rack-bootstrap $[-6.55,-6.24]$) and beats every
+grid of unit spacing
+(Fig.~\ref{fig:layout}). An exact search over all $12!/2$ one-dimensional orderings (dynamic
+programming over the $2^{12}$ prefix sets) finds $[0,\dots,9,11,10]$ at $-0.793$; the index order
+ranks second of $239{,}500{,}800$ in each of three months. IBM's layout, at the diagram's
+proportions, scores $-0.824$ ($[-0.832,-0.813]$), although this score depends more on the assumed
+proportions of the diagram than on sampling: over 90 column, gap and pitch scalings it ranges
+$-0.846$ to
+$-0.311$ and beats the best one-dimensional ordering in 34 of them, and in 2022-02 the two tie
+exactly. Its advantage comes only from the six same-quad pairs: over the 60 pairs in different quads the
+index order fits better ($-0.814$ against $-0.734$).
+
+These scores are descriptive. The index order and IBM's layout differ by less than the change that the
+assumed proportions of the diagram can produce, so the thermal data do not select a layout beyond the
+quads. Fig.~\ref{fig:support} shows how many sockets contribute to each slice pair.
+
+\begin{figure*}[t]\centering\includegraphics[width=.95\textwidth]{f5_layout_hypotheses.pdf}
+\caption{Left: candidate slice layouts scored against thermal coupling (more negative = better), with
+95\,\% rack-bootstrap intervals. Diamonds: the same score over the 60 slice pairs in different quads.
+Grey band: random one-dimensional orderings, $\pm2\sigma$. Red: the index order, second of all
+$12!/2$ orderings. Green: IBM's documented layout at the proportions of the diagram. Right: that
+layout, with quads dotted and the index order in red.}
+\label{fig:layout}\end{figure*}
+
+\begin{figure}[t]\centering\includegraphics[width=.9\columnwidth]{f18_thermal_support.pdf}
+\caption{Number of sockets on which both slices of a pair are active, out of the 1{,}948 in the thermal
+analysis. The least supported pair, slices 0 and 9, has 461.}\label{fig:support}\end{figure}
+
+\end{document}

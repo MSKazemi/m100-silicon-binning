@@ -5,7 +5,8 @@ classes of map change that telemetry can tell apart. Each class is labelled by t
 event it is CONSISTENT WITH: a map is a signature, not a serial number, and a CPU-SWAP or
 NODE-SWAP can be a die moved in from another socket rather than a new one
 (lifecycle_taxonomy_errors.py). Shares are of the 105 steady-state node-level events
-(change_taxonomy.py); GUARD episodes are counted separately (lifecycle_os_crosscheck.py).
+(change_taxonomy.py). The nine GUARD deconfigurations are not among those 105 events: a core or
+slice is lost without a new map, so they are drawn apart (lifecycle_os_crosscheck.py).
 """
 import numpy as np
 import matplotlib; matplotlib.use('Agg')
@@ -83,14 +84,16 @@ axT.plot([62.9, 67.5], [25.2, 21.3], color=BLUE, lw=.6, ls='--', zorder=1)
 axT.plot([65.7, 87.5], [25.2, 21.3], color=BLUE, lw=.6, ls='--', zorder=1)
 
 # ---------------- taxonomy strip ----------------
-axB.text(50, 10.6, 'what a map change is consistent with, and how often (of 105 steady-state events)',
+axB.text(36.6, 10.4, 'what a map change is consistent with (105 steady-state events)',
          ha='center', fontsize=7.3, fontweight='bold')
+axB.text(87.8, 10.4, 'counted separately', ha='center', fontsize=7.3, fontweight='bold')
+axB.plot([74.9, 74.9], [.6, 11.4], color=GREY, lw=.7, ls=':')
 kinds = [('RELABEL', '19%', 'p0/p1 maps exchange;\ntags swapped', GREY),
          ('CPU-SWAP', '70%', 'one socket changes;\nnew or moved-in CPU', BLUE),
          ('NODE-SWAP', '11%', 'both change, no mirror;\nnew or moved-in dies', RED),
-         ('GUARD', '9 episodes', 'core or slice lost at boot;\nGARD-consistent', GREEN)]
+         ('GUARD', '9 cases', 'core or slice deconfigured\nat boot; no die moves', GREEN)]
 for i, (name, share, desc, col) in enumerate(kinds):
-    x = 2.0 + i * 24.6
+    x = 1.0 + i * 24.0 + (3.6 if name == 'GUARD' else 0)
     box(axB, x, .6, 22.4, 8.4, 'white', ec=col, lw=1.1)
     # name and share share one line, leaving the description room below (va='center'
     # throughout, so the vertical gaps do not depend on the glyphs)

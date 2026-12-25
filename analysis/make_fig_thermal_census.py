@@ -10,7 +10,9 @@ Rebuilt for the external review of 2026-09-11 from the committed per-socket summ
       inclusion rule (a pair counts only when both of its cores are active on that socket).
   (b) the per-socket, position-matched contrasts, by lot: each socket compares its own
       within-slice pairs with the cross-slice pair between the same two slices.
-  (c) how many sockets support each slice-pair cell of the pooled matrix.
+
+A second file, f18_thermal_support.pdf (supplement), shows how many sockets support each
+slice-pair cell of the pooled matrix.
 """
 import os
 import sys
@@ -128,7 +130,7 @@ ax.legend(fontsize=5.2, frameon=False, loc='upper right', handlelength=1.4)
 ax.set_title('(a) 1,948 sockets, 2022-08, every 5th 20 s sample', fontsize=6.5, loc='left')
 
 # ---- (b) per-socket position-matched contrasts by lot
-axb = fig.add_axes([0.25, 0.06, 0.36, 0.33])
+axb = fig.add_axes([0.24, 0.06, 0.74, 0.33])
 rows = [('same slice $-$\nother quad', s_cq, GREEN), ('same slice $-$\nsame quad', s_sq, PURPLE),
         ('same slice $-$\nboth kinds', paper_s, BLUE)]
 ypos, data, cols, tick = [], [], [], []
@@ -143,35 +145,37 @@ bp = axb.boxplot(data, positions=ypos, vert=False, widths=0.3, showfliers=False,
 for j, (patch, col) in enumerate(zip(bp['boxes'], cols)):
     patch.set_facecolor(col); patch.set_alpha(.35 if j % 2 == 0 else .75); patch.set_lw(.5)
 for r_ in range(3):
-    axb.text(0.56, r_ - 0.18, 'A', fontsize=5, va='center')
-    axb.text(0.56, r_ + 0.18, 'B', fontsize=5, va='center')
+    axb.text(0.97, r_ - 0.18, 'A', fontsize=5, va='center', ha='center')
+    axb.text(0.97, r_ + 0.18, 'B', fontsize=5, va='center', ha='center')
 axb.invert_yaxis()
 axb.axvline(0, color=INK, lw=.6)
-axb.set_yticks(tick); axb.set_yticklabels([r[0] for r in rows], fontsize=5.3)
-axb.set_xlabel('per-socket contrast in $r$', fontsize=6)
-axb.set_xlim(-0.45, 0.65)
+axb.set_yticks(tick); axb.set_yticklabels([r[0] for r in rows], fontsize=6.2)
+axb.set_xlabel('per-socket contrast in $r$', fontsize=7)
+axb.set_xlim(-0.45, 1.03)    # room for the lot letters clear of the whiskers
 axb.set_title('(b) per socket, Lot A / B', fontsize=6.5, loc='left')
 
-# ---- (c) support counts
-axc = fig.add_axes([0.70, 0.06, 0.22, 0.33])
+fig.savefig(FIG / 'f4_thermal_decay.pdf')
+fig.savefig(SCRATCH / 'f4.png', dpi=150)
+plt.close(fig)
+
+# ---- separate figure (supplement): support counts
+fig, axc = plt.subplots(figsize=(3.1, 2.6))
 Ss = np.stack([tl.slice_similarity(M[i]) for i in range(len(M))])
 sup = (~np.isnan(Ss)).sum(0).astype(float)
 for k in range(12):
     sup[k, k] = np.nan
 sup[np.triu_indices(12, 1)] = np.nan
 im = axc.imshow(sup, cmap='Blues', vmin=0, vmax=np.nanmax(sup), origin='upper')
-axc.set_xticks([0, 4, 8, 11]); axc.set_yticks([0, 4, 8, 11])
-axc.set_xlabel('slice', fontsize=6); axc.set_ylabel('slice', fontsize=6)
+axc.set_xticks(range(12)); axc.set_yticks(range(12))
+axc.set_xlabel('slice'); axc.set_ylabel('slice')
 axc.grid(False)
 cb = fig.colorbar(im, ax=axc, fraction=0.046, pad=0.03)
-cb.ax.tick_params(labelsize=5); cb.set_label('sockets', fontsize=5.5)
+cb.set_label('sockets with both slices active')
 mn = int(np.nanmin(sup)); a_, b_ = np.unravel_index(np.nanargmin(sup), sup.shape)
-axc.set_title(f'(c) support, min {mn}', fontsize=6.5, loc='left')
-
-fig.savefig(FIG / 'f4_thermal_decay.pdf')
-fig.savefig(SCRATCH / 'f4.png', dpi=150)
+fig.savefig(FIG / 'f18_thermal_support.pdf')
+fig.savefig(SCRATCH / 'f18.png', dpi=150)
 plt.close(fig)
-print('wrote f4_thermal_decay.pdf from the per-socket census')
+print('wrote f4_thermal_decay.pdf and f18_thermal_support.pdf from the per-socket census')
 print(f'  within-slice (pooled pairs)   : {est[nd]:+.4f} [{lo[nd]:+.4f}, {hi[nd]:+.4f}]')
 print(f'  same-quad cross-slice         : {est[nd + 1]:+.4f} [{lo[nd + 1]:+.4f}, {hi[nd + 1]:+.4f}]')
 print(f'  cross-quad cross-slice        : {est[nd + 2]:+.4f} [{lo[nd + 2]:+.4f}, {hi[nd + 2]:+.4f}]')

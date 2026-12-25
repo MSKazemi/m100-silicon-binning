@@ -65,13 +65,12 @@ would have preferred.
   delivery record was available to check it against. "Procurement lot" is the most parsimonious
   explanation, not a documented fact.
 - **The floorplan comes from a diagram, not a die photograph.** IBM's chip diagram documents the
-  layout (quads in two bands of three) but not to a stated scale. Thermal coupling confirms the
-  quads but beyond them follows the numbering of the surviving cores, so it cannot check the rest
+  layout (quads in two bands of three) but not to a stated scale. Thermal coupling is consistent with the quads but beyond them follows the numbering of the surviving cores, so it cannot check the rest
   of the layout.
 - **Map-change classes are inferred.** RELABEL, CPU-SWAP and NODE-SWAP name the event a change is
   consistent with; the derived die-change and new-processor rates are telemetry-inferred, and only
   service records could measure each class's precision.
-- **The reliability null is bounded.** 85 replacement-consistent events exclude useful prediction by
+- **The reliability null is bounded.** 85 die departures, 41 of them moves to another node, exclude useful prediction by
   the map features (concordance upper bound 0.61) but not a modest effect, and binary contrasts up
   to about threefold remain possible. The endpoint is inferred from map changes, not service
   records.

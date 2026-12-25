@@ -88,7 +88,7 @@ sockets 1,960   racks 49   candidate boundaries 3..46 (44 of 48, trimmed at 100 
 | `analysis/thermal_ibm_layout.py` | thermal coupling against IBM's documented layout; physical versus logical-order tests | 80 s |
 | `analysis/thermal_column_test.py` | position-matched test inside each die column: IBM geometry versus core numbering | 2.5 min |
 | `analysis/exposure_rates.py` | replacement and guard rates on matched exposure windows | |
-| `analysis/within_node_overlap.py` | the two sockets of a node overlap in 1.641 of 4 harvested slices against a fleet-wide reassignment null of 1.470 ± 0.026 (z = +6.6); the committed producer for Sec. IV-C | <1 s |
+| `analysis/within_node_overlap.py` | the two sockets of a node overlap in 1.641 of 4 harvested slices against a fleet-wide reassignment null of 1.470 ± 0.026 (z = +6.6); the committed producer for Sec. 4.2 | <1 s |
 | `analysis/oi8_and_os_full.py` | OI-8: the p0−p1 power difference flips sign at 12 of 15 relabelling events where it exceeds 2 W on both sides; also the OS ground-truth census over all available months | 4 min |
 
 Times are wall-clock on a 24-core workstation.
@@ -104,7 +104,7 @@ workflow runs on every push, every pull request and monthly:
   deletion models (`side_channel.py`), the pairwise model and its checks (`yield_model.py`,
   `gamma_clustered_se.py`, `model_quad.py`, `ppc.py`, with `sum(beta) = 0` and the optimiser's
   gradient norm asserted), the thermal layout scores from the committed matrix
-  (`layout_hypotheses.py`), the within-node map overlap of Sec. IV-C (`within_node_overlap.py`), the
+  (`layout_hypotheses.py`), the within-node map overlap of Sec. 4.2 (`within_node_overlap.py`), the
   committed curveball null and per-socket thermal summaries read back from their JSON, and the hero
   image;
 - **longitudinal** (Python 3.12, lock file): the lot boundary (`changepoint.py`), reboots and the OS
@@ -132,14 +132,15 @@ Each paper figure has one script; none needs the raw archive.
 | Fig. 1 | `f0_hierarchy.pdf` | `analysis/make_fig_hierarchy.py` |
 | Fig. 2 | `f1_slice_schematic.pdf` | `analysis/make_fig_schematic.py` |
 | Figs. 3, 4 | `f2_marginals.pdf`, `f3_cooccurrence.pdf` | `analysis/make_figures4.py` |
-| Fig. 5 | `f4_thermal_decay.pdf` | `analysis/make_fig_thermal_census.py` |
-| Fig. 6 | `f5_layout_hypotheses.pdf` | `analysis/layout_hypotheses.py` |
-| Figs. 7, 8 | `f6_rack_heatmap.pdf`, `f7_pattern_rank.pdf` | `analysis/make_fig_lots.py` |
-| Figs. 9, 10, 11 | `f12_changepoint.pdf`, `f13_model_check.pdf`, `f14_null_results.pdf` | `analysis/make_figures3.py` |
-| Fig. 12 | `f8_month_stability.pdf` | `analysis/make_figures2.py` |
-| Fig. 13 | `f9_guard_episodes.pdf` | `analysis/make_fig_guard_v2.py` |
-| Fig. 14 | `f10_transition_dates.pdf` | `analysis/make_figures2.py f10` |
-| Fig. 15 | `f11_operational_impact.pdf` | `analysis/make_fig_equivalence.py` |
+| Fig. 5, Supplement Fig. S5 | `f4_thermal_decay.pdf`, `f18_thermal_support.pdf` | `analysis/make_fig_thermal_census.py` |
+| Figs. 6, 7 | `f6_rack_heatmap.pdf`, `f7_pattern_rank.pdf` | `analysis/make_fig_lots.py` |
+| Figs. 8, 11, 12 | `f12_changepoint.pdf`, `f14_null_results.pdf`, `f17_side_channel.pdf` | `analysis/make_figures3.py` |
+| Fig. 9 | `f9_guard_episodes.pdf` | `analysis/make_fig_guard_v2.py` |
+| Fig. 10 | `f11_operational_impact.pdf` | `analysis/make_fig_equivalence.py` |
+| Supplement Fig. S1 | `f13_model_check.pdf` | `analysis/make_figures3.py` |
+| Supplement Fig. S2 | `f8_month_stability.pdf` | `analysis/make_figures2.py` |
+| Supplement Fig. S3 | `f10_transition_dates.pdf` | `analysis/make_figures2.py f10` |
+| Supplement Fig. S4 | `f5_layout_hypotheses.pdf` | `analysis/layout_hypotheses.py` |
 
 Do not run `analysis/make_figures.py` as a whole: it is kept for the history of the thermal
 subsample, and without the raw data it cannot rebuild what it once drew.

@@ -10,8 +10,8 @@ design) with its rack-clustered 90% interval, under four designs:
   maps never change the nodes whose two sockets carry one map over the whole record
 
 The +/-5 W band is the headline margin; dotted lines mark +/-2 and +/-10 W so the verdict at other
-margins can be read off. The previous version's estimate (joint fit, partial slope times marginal
-range) is drawn in grey on the headline row for comparison.
+margins can be read off. The superseded joint-fit estimate is printed below for the record
+(LIMITATIONS.md, OI-13) but not drawn.
 """
 import json
 import os
@@ -38,13 +38,13 @@ plt.rcParams.update({'font.size': 8, 'axes.grid': True, 'grid.alpha': .25,
 
 R = json.load(open(root / 'equivalence_fit.json'))
 margin = R['margin']
-NICE = {'meanidx': 'mean active-\nslice index', 'nadj': 'adjacent\nactive pairs',
-        'lowhalf': 'active slices\nin low half'}
+NICE = {'meanidx': 'mean active-slice index', 'nadj': 'adjacent active pairs',
+        'lowhalf': 'active slices in low half'}
 ORDER = ['meanidx', 'lowhalf', 'nadj']
-DESIGNS = [('epoch', 'single-adjusted', 'o', 'all node-days (headline)'),
+DESIGNS = [('epoch', 'single-adjusted', 'o', 'all node-days'),
            ('idle', 'single-adjusted', 's', 'idle node-days'),
-           ('placement_with', 'single-adjusted', '^', 'adjusted for SLURM placement'),
-           ('stable', 'single-adjusted', 'D', 'nodes whose maps never change')]
+           ('placement_with', 'single-adjusted', '^', 'placement-adjusted'),
+           ('stable', 'single-adjusted', 'D', 'maps never change')]
 OFF = np.linspace(-0.3, 0.3, len(DESIGNS))
 
 
@@ -55,18 +55,24 @@ def row(design, model, feature):
     raise KeyError((design, model, feature))
 
 
-fig, ax = plt.subplots(figsize=(3.4, 2.9))
+fig, ax = plt.subplots(figsize=(3.4, 3.1))
 ax.axvspan(-margin, margin, color=GREEN, alpha=.14, lw=0, zorder=0)
 for x in (-margin, margin):
     ax.axvline(x, color=GREEN, lw=.9, ls='--', zorder=1)
 for x in (-10, -2, 2, 10):          # the +/-2 W guides stop short of the margin label
-    ax.axvline(x, color=GREY, lw=.7, ls=':', zorder=1, ymax=.9 if abs(x) == 2 else 1)
+    ax.axvline(x, color=GREY, lw=.7, ls=':', zorder=1, ymax=.93 if abs(x) == 2 else 1)
 ax.axvline(0, color=INK, lw=.8, zorder=1)
 
+# Each row is named on the axis, so no marker legend has to be decoded.
+ROWGAP = 1.25
+ticks, names = [], []
 for gi, f in enumerate(ORDER):
-    for k, (d, m, mk, _) in enumerate(DESIGNS):
+    gi = gi * ROWGAP
+    ax.text(-10.7, gi - .56, NICE[f], fontsize=6.8, fontweight='bold', va='center')
+    for k, (d, m, mk, lab) in enumerate(DESIGNS):
         r = row(d, m, f)
         y = gi + OFF[k]
+        ticks.append(y); names.append(lab)
         e, lo, hi = r['range']['eff'], r['range']['lo'], r['range']['hi']
         col = GREEN if r['equivalent'] else ORANGE
         big = d == 'epoch'
@@ -79,32 +85,28 @@ for gi, f in enumerate(ORDER):
         if not r['equivalent']:
             for seg in cont[2]:
                 seg.set_linestyle((0, (2.2, 1.4)))
-    old = row('modal', 'joint-adjusted', f)
-    ax.plot(old['range']['eff'], gi + OFF[0], marker='x', color=GREY, ms=4.5, mew=1.2, zorder=3)
-    if gi < len(ORDER) - 1:
-        ax.axhline(gi + .5, color='#e2e8f0', lw=.6, zorder=0)
+    if gi < (len(ORDER) - 1) * ROWGAP:
+        ax.axhline(gi + .47, color='#e2e8f0', lw=.6, zorder=0)
 
-ax.set_yticks(range(len(ORDER)))
-ax.set_yticklabels([NICE[f] for f in ORDER], fontsize=6.8)
-ax.set_ylim(len(ORDER) - .45, -0.95)
+ax.set_yticks(ticks)
+ax.set_yticklabels(names, fontsize=6.2)
+ax.tick_params(axis='y', length=0)
+ax.set_ylim(2 * ROWGAP + .5, -1.05)
 # symmetric, so that both +/-10 W guides named in the caption are inside the axes
 ax.set_xlim(-11, 11)
 ax.set_xticks([-10, -5, -2, 0, 2, 5, 10])
 ax.set_xticklabels(['$-$10', '$-$5', '$-$2', '0', '2', '5', '10'])
 ax.grid(axis='y', visible=False)
-ax.text(0, -0.72, f'$\\pm${margin:.0f} W margin', fontsize=6.2, color=GREEN, ha='center',
+ax.text(0, -0.9, f'$\\pm${margin:.0f} W margin', fontsize=6.2, color=GREEN, ha='center',
         va='center')
 ax.set_xlabel('association with p0$-$p1 socket power over the full observed\n'
               'range of the map-summary difference (W), 90% CI', fontsize=7)
-hand = [Line2D([], [], marker=mk, ls='', color=INK, mfc=INK if d == 'epoch' else 'white',
-               ms=4 if d == 'epoch' else 3.4, label=lab) for d, _, mk, lab in DESIGNS]
-hand.append(Line2D([], [], marker='x', ls='', color=GREY, ms=4, mew=1.2,
-                   label='previous version (joint fit)'))
+hand = []
 hand.append(Line2D([], [], ls='-', color=GREEN, lw=1.4,
-                   label=f'inside the $\\pm${margin:.0f} W margin (equivalent)'))
+                   label='inside the margin (equivalent)'))
 hand.append(Line2D([], [], ls=(0, (2.2, 1.4)), color=ORANGE, lw=1.4,
                    label='outside it (not equivalent)'))
-ax.legend(handles=hand, loc='upper center', bbox_to_anchor=(0.45, -0.3), ncol=2, fontsize=5.8,
+ax.legend(handles=hand, loc='upper center', bbox_to_anchor=(0.4, -0.19), ncol=2, fontsize=6.2,
           frameon=False, handletextpad=.3, columnspacing=.8)
 fig.savefig(FIG / 'f11_operational_impact.pdf')
 fig.savefig(SCRATCH / 'f11.png', dpi=150)

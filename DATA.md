@@ -185,7 +185,7 @@ slice *k* is disabled, 0 where it is active; every row sums to 4. `harvest_keys_
 ### `analysis/per_month_marginals.csv` — 30 rows, one per month with clean data
 
 `month` (`YY-MM`), `socketdays`, then `s0`…`s11`: the fraction of clean socket-days on which slice
-*k* is disabled. This is the population stability series behind Fig. 12.
+*k* is disabled. This is the population stability series behind Fig. S2 of the paper's supplement.
 
 ### `analysis/thermal_socket_*` — per-socket thermal summaries, 2021-05, 2022-02, 2022-08
 

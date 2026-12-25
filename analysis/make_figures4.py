@@ -75,8 +75,10 @@ def fig3():
         ax.errorbar(x + off, p, yerr=[p - lo, hi - p], fmt='none', ecolor=INK,
                     lw=.9, capsize=1.6, zorder=3)
     ax.axhline(1 / 3, color=GREY, lw=1.0, ls='--', zorder=1)
-    ax.annotate('uniform (4 of 12)', (11.4, 1 / 3), fontsize=6, color=INK,
-                ha='right', va='bottom')
+    # outside the axes: inside, the label sits on the Lot B bars
+    ax.annotate('uniform\n(4 of 12)', (1.0, 1 / 3), xycoords=('axes fraction', 'data'),
+                xytext=(3, 0), textcoords='offset points', fontsize=6, color=INK,
+                ha='left', va='center', annotation_clip=False)
     ax.set_xticks(x)
     ax.set_xlabel('slice (sensor index)')
     ax.set_ylabel('$P$(slice harvested)')
@@ -103,10 +105,10 @@ def fig4():
     pairs = [tuple(q['pair']) for q in P]
     jr = np.random.default_rng(7)
 
-    # The claim this figure supports is that the co-harvest excess is confined to slices that are
-    # CLOSE in index, so distance is the natural x-axis. Ranking 66 pairs on a categorical axis
+    # The claim this figure supports is that the co-harvest excess is concentrated in slices that
+    # are CLOSE in index (eight of nine significant excesses at distance 1-2; 7-10 is the ninth), so distance is the natural x-axis. Ranking 66 pairs on a categorical axis
     # leaves ~3.6 pt per row at column width, which no font size or labelling scheme rescues.
-    fig, ax = plt.subplots(figsize=(3.4, 2.4))
+    fig, ax = plt.subplots(figsize=(3.4, 2.75))
     ax.axhline(0, color=INK, lw=.9, zorder=3)
     jit = (jr.random(len(dist)) - .5) * .28
     ax.vlines(dist + jit, lo, hi, color=GREY, lw=.8, alpha=.55, zorder=2,
@@ -126,6 +128,9 @@ def fig4():
                edgecolors=INK, linewidths=.6, zorder=5, label='same quad (slices $2m, 2m{+}1$)')
     mean_by_d = [vals[dist == k].mean() for k in range(1, NP)]
     ax.plot(range(1, NP), mean_by_d, '-', color=INK, lw=1.3, zorder=5, label='mean by distance')
+    far = pairs.index((7, 10))                 # the one significant excess beyond distance 2
+    ax.annotate('7–10', (dist[far] + jit[far], vals[far]), textcoords='offset points',
+                xytext=(5, -1), fontsize=6, color=ORANGE)
     top = np.argsort(-vals)[:3]
     for i, dy in zip(top[np.argsort(-vals[top])], (1, 4, -7)):
         ax.annotate(f'{pairs[i][0]}–{pairs[i][1]}', (dist[i] + jit[i], vals[i]),
@@ -133,7 +138,8 @@ def fig4():
     ax.set_xticks(range(1, NP))
     ax.set_xlabel('slice index distance $|\\Delta k|$')
     ax.set_ylabel('$\\log_2\\dfrac{\\mathrm{observed}}{\\mathrm{expected}}$')
-    ax.legend(fontsize=5.6, frameon=False, loc='upper right', ncol=1)
+    ax.set_ylim(-.52, 1.28)                    # headroom, so the legend clears the null bars
+    ax.legend(fontsize=5.8, frameon=False, loc='upper right', ncol=1, labelspacing=.3)
     fig.savefig(FIG / 'f3_cooccurrence.pdf', metadata={'CreationDate': None})
     fig.savefig(SCRATCH / 'f3.png', dpi=150)
     plt.close(fig)

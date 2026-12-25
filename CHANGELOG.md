@@ -1,9 +1,48 @@
 # Changelog
 
-## Unreleased
+## v1.1.0 — 2026-12-25
 
-Not tagged: whether and when to tag a release matching the submitted manuscript is the owner's
-decision. Figure numbers below are the paper's (the source file is given in parentheses).
+Corrects v1.0.0 and accompanies the manuscript as prepared for submission on this date; it has not
+been peer reviewed. Use it instead of v1.0.0, several of whose numbers it supersedes. Figure numbers
+below are the paper's (the source file is given in parentheses).
+
+### Submission preparation of 2026-12-25
+
+- **Format:** IEEE Computer Society journal class, 18 pages. Section numbers are now arabic
+  (Sec. IV-G is Sec. 4.7). The temporal-resolution table, the model check, the sensitivity table and
+  the stability and transition-date figures move to `paper/supplement.tex`. The layout scores and
+  the thermal support counts are also in the supplement (Figs. S4, S5). Figs. 9-12 are now the guard
+  episodes, the power equivalence tests, die departure and the cost of the disclosure.
+- **Authors:** Fatemeh Bozorgi added to `CITATION.cff` and the docs metadata, with a corrected e-mail
+  address in the paper; affiliations updated.
+- **Corrected interval:** the 96.77 % held-out staticity had an i.i.d. interval [96.73, 96.81];
+  resampling the 49 racks gives [95.6, 97.8] (`rate_intervals.py`), over 1,960 sockets, not 1,962.
+- **Figures:** the guard-episode figure is redrawn at full width; label collisions fixed in Figs. 3
+  and 5; the superseded joint-fit estimate is no longer drawn in Fig. 10. The guard figure dropped
+  one of two values on days when the OS CPU count changes, so node 411's 120-CPU window looked two
+  days shorter than it is; such days are now split. Fig. 1 no longer lists the nine
+  deconfigurations among the 105 map-change events.
+- **Claims narrowed:** the title no longer names core guarding; held-out racks *agree with* the
+  inferred boundary rather than being placed "correctly"; the reboot result is quoted with its
+  length-matched baseline; "replacement" is now die *departure*, since 41 of 85 events are moves;
+  the power bound is given as 7.4 W rather than "a few watts"; thermal coupling is *consistent with*
+  the quads; a moderate rack effect on the lot signature is not excluded.
+- **Corrected:** six sockets have no map because they have no clean day, not because their map lacks
+  four harvested slices.
+- **Added (`rack_outliers.py`):** all 1,671,041 socket-days that report 16 cores disable whole
+  slices, not only the clean ones; rack 47 departs from the rest of Lot B (28 of 40 sockets with
+  slice 0 harvested, p = 0.003). OpenBMC and skiboot sources for the sensor numbering are cited.
+- **Manuscript prose:** shorter abstract (199 words); accounts of earlier drafts removed (they stay
+  here and in `LIMITATIONS.md`); an acknowledgment of AI use added; full
+  language edit with plainer headings and abbreviations defined at first use. No result changed.
+
+- **Second machine (OI-10):** the public Summit dataset documents temperature columns for 23 of the
+  24 core positions. `summit_replication.py` is ready to run the slice test on it, and is tested on
+  synthetic sockets only: **no Summit data has been read yet.** The paper and `LIMITATIONS.md` say so.
+- **References:** metadata rechecked on 2026-12-25: title, authors and year against Crossref,
+  DataCite, arXiv or USENIX where such a record exists, otherwise that the source is still online
+  (two that refuse automated access were confirmed through a search index). No correction needed.
+- **Licence:** `LICENSE` now names all five authors.
 
 ### Manuscript revision of 2026-09-08
 
@@ -208,14 +247,14 @@ is not a defect.
   `LIMITATIONS.md` OI-21 lists the six items — no checksum of our own copy of the raw tars, no
   machine-readable log of a completeness-gate refusal, no synthetic fixture for the extraction stage,
   **no notification of anyone** (no contact has been made and no disclosure timeline exists), no tag
-  tying the artefact to a manuscript version, and node identifiers kept at full granularity with the
+  tying the artefact to a manuscript version (v1.1.0 now does), and node identifiers kept at full granularity with the
   linkage risk stated.
 
 ## v1.0.0 — 2026-08-08
 
 First public release, accompanying the preprint *"Which 16 of 24? Per-Die Silicon Harvest Maps,
 Procurement Lots and Core Guarding from Supercomputer Telemetry"*. *Kept as released; several of
-the results below were corrected after the external review of 2026-09 (see Unreleased).*
+the results below were corrected after the external review of 2026-09 (see v1.1.0).*
 
 ### What this release contains
 

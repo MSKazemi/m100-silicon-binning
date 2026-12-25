@@ -201,7 +201,7 @@ jobs:
           grep -qF "96 dies / 4,561 socket-years = 2.10% per socket-year"  /tmp/tax.txt
           grep -qF "new processors enter service at 1.0-1.2% per socket-year"  /tmp/tax.txt
 
-      - name: The power association is bounded to a few watts
+      - name: The power association is bounded
         run: |
           python analysis/equivalence.py | tee /tmp/eq.txt
           grep -qF "epoch design keeps 636,026 node-days"                          /tmp/eq.txt

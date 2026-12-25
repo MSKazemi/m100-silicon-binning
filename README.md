@@ -45,18 +45,18 @@ Across **1,962 sockets** with a well-defined map (981 nodes), over the full 31-m
 | Finding | Evidence |
 |---|---|
 | Every socket reports exactly 16 of 24 cores | 99.9847% of 1.67 M socket-days; no fully-sampled socket-day reports more than 16 |
-| Every map disables whole slices `(2k, 2k+1)` | 1,962 / 1,962 maps, no exception on 1.52 M clean socket-days, although POWER9 can disable single cores |
+| Every map disables whole slices `(2k, 2k+1)` | 1,962 / 1,962 maps, and all 1,671,041 socket-days that report 16 cores, although POWER9 can disable single cores |
 | The map is per-die, not per-SKU | 443 of 495 possible patterns observed |
 | Harvested slices cluster, above all within POWER9 quads | mean index gap z = −20.7 against 100,000 exchangeable curveball draws; 20 of 66 pairs family-wise significant; 8 of the 9 positive excesses at \|Δk\| ≤ 2, six of them the two slices of one quad, which IBM's chip diagram places side by side |
 | Thermal coupling follows the quad, not the slice | at index distance 1 over 1,948 sockets, cores of one quad couple at r = +0.48 (other slice) and +0.37 (same slice), index neighbours in different quads at +0.10; 49 racks resampled |
-| The sensor index is IBM's core numbering | IBM's chip diagram places the quads in two bands of three, each quad's cores stacked; thermal coupling confirms the quads, but beyond them follows how the surviving cores are numbered, so the layout rests on IBM's documentation |
-| Two rack-aligned lots, boundary at rack 22 | permutation-calibrated p = 2.5e-4 (no null draw of 4,000 reaches it); rack 22 in ≥ 98.7% of rack-level bootstrap draws; 47/49 held-out racks (95.9%) placed in the right lot, boundary re-found without them |
+| The sensor index is IBM's core numbering | IBM's chip diagram places the quads in two bands of three, each quad's cores stacked; thermal coupling is consistent with the quads, but beyond them follows how the surviving cores are numbered, so the layout rests on IBM's documentation |
+| Two rack-aligned lots, boundary at rack 22 | permutation-calibrated p = 2.5e-4 (no null draw of 4,000 reaches it); rack 22 in ≥ 98.7% of rack-level bootstrap draws; 47/49 held-out racks (95.9%) agree with the boundary re-found without them; rack 47 is an outlier in Lot B |
 | Maps are stable over time | 96.8% of 839 k held-out socket-days predicted from a map measured a year earlier |
 | Configuration changes coincide with **reboots**, measured | 126/132 transitions carry a flagged `boottime` change, against 47.6% expected from length-matched controls (49.0 ± 4.6 of 103 node-level transitions); dated by boot epoch, 133 of 136 contain a boot and none is seen without one |
 | Field core-guard episodes, confirmed by the OS | nine in steady state, each matched by the OS's own CPU count, whose window brackets the sensor one, and beginning at a boot; three meet the strict one-slice criterion |
 | Die changes and new processors, with no asset database | sockets change die at 2.1% per socket-year (rack-clustered 95% CI [1.6, 2.7]); 50 of the 96 changes are dies moved from another socket, so new processors enter at an inferred 1.0–1.2% |
-| The map does **not** usefully predict replacement | held-out risk-set concordance 0.55, 95% CI [0.48, 0.61] (permutation null 0.50 ± 0.04, p = 0.12) |
-| Its association with socket power is bounded to a few watts | +2.7, −1.5, −1.0 W over each map summary's full range, 90% CIs within ±5.6 W (±7.4 W in every sensitivity design), against a ±5 W margin |
+| The map does **not** usefully predict which dies leave their node | held-out risk-set concordance 0.55, 95% CI [0.48, 0.61] (permutation null 0.50 ± 0.04, p = 0.12) |
+| Its association with socket power stays within 7.4 W in every design | +2.7, −1.5, −1.0 W over each map summary's full range, 90% CIs within ±5.6 W (±7.4 W in every sensitivity design), against a ±5 W margin |
 | The disclosure is nearly free to exploit | a single 20 s interval recovers the exact map in 99.95% of socket-intervals (measured on raw timestamps); neither coarser cadence nor random deletion is a mitigation |
 
 The thermal rows above revise earlier versions of this table. A three-day sample once reported the
@@ -177,6 +177,7 @@ Other entry points, all running off committed tables:
 | `analysis/thermal_socket_stats.py` | socket-level thermal inference: rack bootstrap, quad decomposition, strata |
 | `analysis/thermal_ibm_layout.py` | thermal coupling against IBM's documented layout; physical versus logical-order tests |
 | `analysis/thermal_column_test.py` | position-matched test inside each die column: IBM geometry versus core numbering |
+| `analysis/summit_replication.py` | slice test for Summit's public telemetry; ready but **not yet run** (the download needs a Globus login) |
 
 **What the CI badge covers.** The [`reproduce`](.github/workflows/reproduce.yml) workflow runs the
 test suite and re-derives the results above that need only committed tables, asserting their
@@ -196,7 +197,7 @@ v1.0.0, one tar per month: [7588815](https://doi.org/10.5281/zenodo.7588815) for
 ## Layout
 
 ```
-paper/paper.tex                 the manuscript
+paper/paper.tex                 the manuscript (supplement: paper/supplement.tex)
 LIMITATIONS.md                  open issues, with what would settle each
 DATA.md, DATA.sha256            schema, lineage and checksums of the derived tables
 requirements*.txt               floors (requirements.txt), exact environment (-lock), pytest (-dev)

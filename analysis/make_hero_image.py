@@ -107,7 +107,7 @@ txt.text(0, .555,
 for i, line in enumerate([
         'whole slices disabled — 1,962 / 1,962 maps, no exception',
         'per-die, not per-SKU — 443 of 495 patterns',
-        'two rack-aligned lots — 47 of 49 held-out racks placed right',
+        'two rack-aligned lots — 47 of 49 held-out racks match the boundary',
         'one 20 s interval gives the exact map 99.95% of the time']):
     txt.text(.012, .305 - i * .064, '—', fontsize=11, color=ORANGE, va='top', weight='bold')
     txt.text(.055, .305 - i * .064, line, fontsize=11, color=INK, va='top')
